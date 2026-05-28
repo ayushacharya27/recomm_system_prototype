@@ -21,7 +21,7 @@ def store_reel(audio_path, caption=""):
 
     metadata = {
         "reel_id": reel_id,
-        "reel_user": "John Doe",
+        "reel_user": "John Nigga Doe",
         "caption": caption,
         "audio_path": audio_path,
         "created_at": str(datetime.now())
