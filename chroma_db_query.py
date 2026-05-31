@@ -1,20 +1,40 @@
-import chromadb
+from recom_package.embeddings import gen_embedding
+from recom_package.vector_store import collection
 
-client = chromadb.PersistentClient(path="./chroma_db")
+from sklearn.metrics.pairwise import cosine_similarity
+import numpy as np
 
-collection = client.get_collection("server_test_audio")
 
-data = collection.get(include=["embeddings", "metadatas", "documents"])
+query_audio = "/home/ayush/recommendation_system/audio_test/let_her_go.mp3"
 
-for i in range(len(data["ids"])):
+query_embedding = gen_embedding(query_audio)
 
-    print("\n===================")
 
-    print("ID:")
-    print(data["ids"][i])
+# get everything from db
+data = collection.get(
+    include=["embeddings", "metadatas"]
+)
+
+
+all_embeddings = np.array(data["embeddings"])
+
+# cosine similarity
+similarities = cosine_similarity(
+    [query_embedding],
+    all_embeddings
+)[0]
+
+
+# sort descending
+top_indices = np.argsort(similarities)[::-1][:5]
+
+
+for idx in top_indices:
+
+    print("Similarity:")
+    print(similarities[idx])
 
     print("\nMetadata:")
-    print(data["metadatas"][i])
+    print(data["metadatas"][idx])
 
-    print("\nEmbedding first 5 values:")
-    print(data["embeddings"][i][:5])
+    print("\n" + "="*50)
